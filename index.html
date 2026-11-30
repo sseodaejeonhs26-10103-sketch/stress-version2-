@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="청소년을 위한 공부 스트레스 자가 점검">
+  <title>공부 스트레스 마음 체크</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #20343d; background: #f3f8f9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 32px, 700px); margin: clamp(18px, 5vw, 48px) auto 64px; }
+    .card { background: white; border: 1px solid #dce7ec; border-top: 6px solid #1b777a; border-radius: 22px; padding: clamp(22px, 5vw, 40px); box-shadow: 0 14px 36px #22313d0d; }
+    .eyebrow { color: #287a80; font-weight: 800; letter-spacing: .04em; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.4rem); line-height: 1.3; margin: 10px 0 16px; word-break: keep-all; }
+    h2 { font-size: clamp(1.35rem, 4vw, 1.7rem); line-height: 1.35; margin: 16px 0 22px; }
+    p { line-height: 1.7; }
+    .muted { color: #586d78; }
+    .note { background: #eaf5f5; border-radius: 14px; padding: 14px 16px; }
+    .danger { background: #fff0ec; border: 1px solid #efc3b8; border-radius: 14px; padding: 16px; }
+    .danger[hidden] { display: none; }
+    .danger h3 { margin: 0 0 8px; font-size: 1.1rem; }
+    .danger p { margin: 8px 0 14px; }
+    .progress { height: 9px; background: #dce7ec; border-radius: 20px; overflow: hidden; margin: 20px 0 8px; }
+    .progress span { display: block; height: 100%; background: #328b8b; }
+    .choice { display: block; border: 1px solid #cddde2; border-radius: 12px; margin: 10px 0; padding: 14px 16px; cursor: pointer; }
+    .choice:hover { border-color: #287a80; }
+    .choice:has(input:checked) { border-color: #287a80; background: #eaf5f5; font-weight: 700; }
+    .choice input { accent-color: #287a80; margin-right: 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    button, .call { border: 0; border-radius: 12px; background: #176e73; color: white; padding: 13px 20px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+    button:hover, .call:hover { background: #11575b; }
+    button:focus-visible, .call:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #e5a341; outline-offset: 3px; }
+    button.secondary { background: #e6eff1; color: #23444a; }
+    button.secondary:hover { background: #d7e5e8; }
+    textarea { display: block; width: 100%; min-height: 78px; margin: 8px 0 18px; padding: 12px; border: 1px solid #b9cbd1; border-radius: 10px; font: inherit; resize: vertical; }
+    label.prompt { display: block; font-weight: 700; }
+    .score { font-size: 2rem; font-weight: 800; color: #176e73; margin: 0; }
+    .score-caption { margin: 2px 0 20px; font-size: .95rem; color: #586d78; }
+    .reflection { padding: 12px 0; border-bottom: 1px solid #e1e9ec; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .error { color: #b33429; font-weight: 700; min-height: 1.5em; }
+    footer { color: #617680; font-size: .9rem; text-align: center; margin-top: 20px; }
+    @media (max-width: 480px) { .actions button { flex: 1; } .call { width: 100%; text-align: center; } }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card" id="app" aria-live="polite"></section>
+    <footer>이 자가 점검은 참고용이며 전문 진단을 대체하지 않습니다.</footer>
+  </main>
+  <script>
+    const questions = [
+      '공부해야 할 양이 너무 많아 부담스러웠다.',
+      '시험이나 성적에 대한 걱정이 쉽게 사라지지 않았다.',
+      '공부 때문에 혼자라고 느꼈다.',
+      '공부를 잘할 수 있다는 자신감이 부족했다.',
+      '공부와 관련된 일에 쉽게 짜증이 났다.',
+      '평소 좋아하던 일에도 흥미가 줄었다.',
+      '공부를 하면 금방 지치고 피곤했다.',
+      '집중하기 어렵거나 해야 할 일을 계속 미뤘다.',
+      '걱정 때문에 잠들기 어렵거나 잠을 설쳤다.',
+      '아침에 일어나는 일이 유난히 힘들었다.',
+      '친구들과 성적을 비교하며 마음이 불편했다.',
+      '스트레스를 받을 때 머리나 배가 아팠다.',
+      '아무것도 해낼 수 없을 것처럼 무기력했다.',
+      '부모님이나 선생님의 기대가 부담스러웠다.',
+      '쉬는 시간에도 공부 생각에서 벗어나기 어려웠다.',
+      '이유 없이 눈물이 나거나 우울한 기분이 들었다.',
+      '공부가 잘 안되면 나를 심하게 탓했다.',
+      '공부 때문에 친구들과 지낼 마음의 여유가 없었다.',
+      '성적 때문에 미래가 불안했다.',
+      '모든 걸 그만두고 싶거나 사라지고 싶다는 생각이 들었다.'
+    ];
+    const choices = ['매우 아니다', '조금 아니다', '보통이다', '조금 그렇다', '매우 그렇다'];
+    const stages = [
+      { name: '건강', advice: '지금처럼 자신을 잘 돌보며 지내세요. 오늘의 작은 성취도 충분히 소중합니다.' },
+      { name: '괜찮음', advice: '잠깐 몸을 펴고 쉬어 보세요. 할 일은 작은 단위로 나눠 하나씩 해도 좋습니다.' },
+      { name: '피로·약간 지침', advice: '충분히 쉬는 시간을 먼저 챙기세요. 좋아하는 취미를 잠깐 즐기는 것도 좋습니다.' },
+      { name: '주의', advice: '휴식이 필요해 보여요. 믿을 수 있는 어른이나 친구에게 지금의 고민을 말해 보세요.' },
+      { name: '심각·많이 지침', advice: '많이 힘든 상태일 수 있어요. 혼자 버티지 말고 학교 상담선생님, 믿을 수 있는 어른 또는 의료진에게 지금 바로 이야기해 주세요.' }
+    ];
+    const app = document.querySelector('#app');
+    const answers = Array(20).fill(null);
+    const notes = ['', '', ''];
+    let step = -1;
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+    function clear() { app.replaceChildren(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function button(text, action, secondary = false) {
+      const node = element('button', text, secondary ? 'secondary' : '');
+      node.type = 'button'; node.addEventListener('click', action); return node;
+    }
+    function actions(...items) {
+      const row = element('div', '', 'actions'); row.append(...items); app.append(row);
+    }
+    function showStart() {
+      clear();
+      app.append(element('div', '마음 체크', 'eyebrow'), element('h1', '요즘 공부 때문에 얼마나 지쳤나요?'));
+      app.append(element('p', '최근 2주를 떠올리며 20개 질문에 답해 보세요. 각 문장이 나에게 얼마나 해당하는지 고르면 됩니다.'));
+      app.append(element('p', '질문을 마친 뒤 하루를 돌아보고, 내 상태에 맞는 간단한 조언을 볼 수 있어요.', 'note'));
+      app.append(element('p', '점수는 20~100점이며, 높을수록 공부 스트레스가 적은 편입니다.', 'muted'));
+      app.append(element('p', '답변은 이 페이지에서만 계산하며 저장하거나 전송하지 않습니다.', 'muted'));
+      actions(button('시작하기', () => { step = 0; showQuestion(); }));
+    }
+    function showQuestion() {
+      clear();
+      const number = step + 1;
+      app.append(element('div', `자가 점검 · ${number} / 20`, 'eyebrow'));
+      const bar = element('div', '', 'progress');
+      bar.setAttribute('role', 'progressbar');
+      bar.setAttribute('aria-label', '질문 진행률');
+      bar.setAttribute('aria-valuemin', '0');
+      bar.setAttribute('aria-valuemax', '20');
+      bar.setAttribute('aria-valuenow', String(number));
+      const fill = element('span'); fill.style.width = `${number * 5}%`; bar.append(fill); app.append(bar);
+      app.append(element('p', '최근 2주 동안 나에게 얼마나 해당했나요?', 'muted'));
+      app.append(element('h2', `${number}. ${questions[step]}`));
+      let safety, nextButton;
+      choices.forEach((choice, i) => {
+        const label = element('label', '', 'choice');
+        const input = document.createElement('input');
+        input.type = 'radio'; input.name = 'answer'; input.value = String(i);
+        input.checked = answers[step] === i;
+        input.addEventListener('change', () => {
+          answers[step] = i;
+          document.querySelector('#error').textContent = '';
+          if (step === 19) {
+            safety.hidden = i < 3;
+            nextButton.textContent = i >= 3 ? '도움 안내 보기' : '하루 돌아보기';
+          }
+        });
+        label.append(input, document.createTextNode(choice)); app.append(label);
+      });
+      if (step === 19) {
+        safety = element('div', '', 'danger');
+        safety.hidden = answers[19] === null || answers[19] < 3;
+        safety.append(element('h3', '지금 도움을 받을 수 있어요'));
+        safety.append(element('p', '이런 생각이 들었다면 결과를 기다리지 말고 믿을 수 있는 어른에게 지금 이야기해 주세요.'));
+        const link = element('a', '자살예방상담전화 109 연결', 'call');
+        link.href = 'tel:+82109?oai_link_source=model_response_hotline';
+        safety.append(link); app.append(safety);
+      }
+      const error = element('p', '', 'error'); error.id = 'error'; app.append(error);
+      nextButton = button(step === 19 && answers[19] >= 3 ? '도움 안내 보기' : step === 19 ? '하루 돌아보기' : '다음', () => {
+        if (answers[step] === null) { error.textContent = '답을 하나 선택해 주세요.'; return; }
+        if (step === 19) { if (answers[19] >= 3) showResult(); else showReflection(); }
+        else { step++; showQuestion(); }
+      });
+      actions(
+        ...(step > 0 ? [button('이전', () => { step--; showQuestion(); }, true)] : []),
+        nextButton
+      );
+    }
+    function showReflection() {
+      clear();
+      app.append(element('div', '하루 돌아보기', 'eyebrow'), element('h1', '오늘을 잠깐 돌아볼까요?'));
+      app.append(element('p', '편하게 적어 보세요. 쓰고 싶지 않다면 비워 두어도 됩니다.', 'muted'));
+      const prompts = ['오늘 가장 자랑스러웠던 일은?', '오늘 고마웠던 사람이나 순간은?', '내일의 나에게 해주고 싶은 말은?'];
+      prompts.forEach((prompt, i) => {
+        const label = element('label', prompt, 'prompt');
+        const field = document.createElement('textarea');
+        field.value = notes[i]; field.maxLength = 500;
+        field.addEventListener('input', () => notes[i] = field.value);
+        label.append(field); app.append(label);
+      });
+      actions(button('이전', () => { step = 19; showQuestion(); }, true), button('결과 보기', showResult));
+    }
+    function showResult() {
+      const missing = answers.findIndex(answer => answer === null);
+      if (missing !== -1) { step = missing; showQuestion(); document.querySelector('#error').textContent = '아직 답하지 않은 질문이 있어요.'; return; }
+      const score = answers.reduce((sum, answer) => sum + 5 - answer, 0);
+      const risk = answers[19] >= 3;
+      const level = risk ? 5 : score >= 84 ? 1 : score >= 68 ? 2 : score >= 52 ? 3 : score >= 36 ? 4 : 5;
+      clear();
+      app.append(element('div', '나의 결과', 'eyebrow'));
+      app.append(element('h1', `${level}단계 · ${stages[level - 1].name}`));
+      if (risk) app.append(element('p', '20번 답변에 도움 요청이 필요한 신호가 있어, 점수와 관계없이 5단계 안내를 보여드려요.', 'danger'));
+      app.append(element('p', `${score} / 100점`, 'score'));
+      app.append(element('p', '응답 점수 · 높을수록 공부 스트레스가 적은 편입니다.', 'score-caption'));
+      app.append(element('p', stages[level - 1].advice, level === 5 ? 'danger' : 'note'));
+      if (level === 5) {
+        const link = element('a', '자살예방상담전화 109 연결', 'call');
+        link.href = 'tel:+82109?oai_link_source=model_response_hotline'; app.append(link);
+        app.append(element('p', '학교 위클래스·상담선생님, 믿을 수 있는 어른에게 도움을 요청하고 병원 진료도 고려해 보세요.'));
+      }
+      if (notes.some(note => note.trim())) {
+        app.append(element('h2', '내가 적은 오늘'));
+        ['자랑스러웠던 일', '고마웠던 순간', '내일의 나에게'].forEach((title, i) => {
+          if (notes[i].trim()) app.append(element('strong', title), element('p', notes[i], 'reflection'));
+        });
+      }
+      app.append(element('p', '이 결과는 참고용 자가 점검이며 전문적인 진단을 대체하지 않습니다.', 'muted'));
+      actions(button('처음부터 다시', () => { answers.fill(null); notes.fill(''); step = -1; showStart(); }, true));
+    }
+    showStart();
+  </script>
+</body>
+</html>
